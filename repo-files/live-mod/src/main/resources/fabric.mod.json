@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "tiger_live_pack",
+  "version": "1.1.0",
+  "name": "LionCraft Live Pack",
+  "environment": "server",
+  "entrypoints": { "server": ["dev.mastertig.tigerpack.TigerLivePack"] },
+  "depends": {
+    "fabricloader": ">=0.19.5",
+    "minecraft": "26.3",
+    "java": ">=25",
+    "fabric-api": "*",
+    "sha1runtime": ">=1.4.4"
+  }
+}

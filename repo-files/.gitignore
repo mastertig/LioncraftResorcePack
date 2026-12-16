@@ -1,0 +1,4 @@
+/dist/
+/live-mod/.gradle/
+/live-mod/build/
+__pycache__/
