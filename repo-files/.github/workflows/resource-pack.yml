@@ -2,10 +2,10 @@ name: Build and publish LionCraft resource pack
 
 on:
   pull_request:
-    paths: [assets/**, pack.mcmeta, pack.png, tools/**, live-mod/**, .github/workflows/resource-pack.yml]
+    paths: [assets/**, pack.mcmeta, pack.png, repo-files/tools/**, repo-files/live-mod/**, .github/workflows/resource-pack.yml]
   push:
     branches: [main]
-    paths: [assets/**, pack.mcmeta, pack.png, tools/**, live-mod/**, .github/workflows/resource-pack.yml]
+    paths: [assets/**, pack.mcmeta, pack.png, repo-files/tools/**, repo-files/live-mod/**, .github/workflows/resource-pack.yml]
   workflow_dispatch:
 
 permissions:
@@ -25,9 +25,16 @@ jobs:
           gradle-version: '9.6.0'
       - name: Build merged pack and Fabric updater
         run: |
-          python3 tools/build_pack.py
-          gradle --no-daemon -p live-mod build
-          cp live-mod/build/libs/tiger-live-pack.jar dist/
+          pack_source=$(mktemp -d)
+          mkdir -p "$pack_source/tools" dist
+          cp repo-files/tools/build_pack.py "$pack_source/tools/"
+          cp pack.mcmeta "$pack_source/"
+          if [ -f pack.png ]; then cp pack.png "$pack_source/"; fi
+          cp -R assets "$pack_source/"
+          python3 "$pack_source/tools/build_pack.py"
+          cp "$pack_source/dist/"* dist/
+          gradle --no-daemon -p repo-files/live-mod build
+          cp repo-files/live-mod/build/libs/tiger-live-pack.jar dist/
       - uses: actions/upload-artifact@v4
         with:
           name: tiger-pack-build
@@ -58,7 +65,7 @@ jobs:
         run: |
           set -euo pipefail
           git fetch --no-tags origin main
-          if ! git diff --quiet "$GITHUB_SHA" FETCH_HEAD -- assets pack.mcmeta pack.png tools live-mod .github/workflows/resource-pack.yml; then
+          if ! git diff --quiet "$GITHUB_SHA" FETCH_HEAD -- assets pack.mcmeta pack.png repo-files/tools repo-files/live-mod .github/workflows/resource-pack.yml; then
             echo "A newer pack change exists. Run publishing from the current main commit."
             exit 0
           fi
